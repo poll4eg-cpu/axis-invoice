@@ -17,7 +17,7 @@
 <div class="field" style="grid-column:1/-1"><label>ЮРИДИЧЕСКИЙ АДРЕС</label><input id="cuAddress"></div><div class="field"><label>ПОЧТА</label><input id="cuEmail" type="email"></div><div class="field"><label>ТЕЛЕФОН</label><input id="cuPhone"></div><div class="field"><label>КОНТАКТНОЕ ЛИЦО</label><input id="cuContact"></div>
 <div class="field" style="grid-column:1/-1"><label>БАНКОВСКИЕ РЕКВИЗИТЫ (БАНК, Р/С, К/С, БИК)</label><textarea id="cuBank" rows="3" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:8px"></textarea></div>
 <div class="field" style="grid-column:1/-1"><label>ЗАГРУЗИТЬ ДОКУМЕНТ ДЛЯ ХРАНЕНИЯ</label><input id="cuFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.docx,application/pdf,image/jpeg,image/png,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><small class="sub">PDF, JPG, PNG, DOCX. Оригинал сохранится в закрытом хранилище. Автоматическое распознавание подключим отдельным серверным этапом.</small></div>
-</div><div class="actions" style="display:flex;gap:10px;margin-top:20px"><button class="primary" id="customerSave" type="submit">Сохранить контрагента</button></div><div class="msg" id="customerMsg"></div></form></div></section><div class="notice" id="setupNotice">Первичная настройка: в базе пока нет активной карточки ООО «АКСИС». Создание счетов будет включено после проверки реквизитов.</div>
+</div><div class="create-section">Исходные документы</div><div id="customerDocuments" class="detail-files"><div class="sub">Загрузка списка документов…</div></div><div class="actions" style="display:flex;gap:10px;margin-top:20px"><button class="primary" id="customerSave" type="submit">Сохранить контрагента</button></div><div class="msg" id="customerMsg"></div></form></div></section><div class="notice" id="setupNotice">Первичная настройка: в базе пока нет активной карточки ООО «АКСИС». Создание счетов будет включено после проверки реквизитов.</div>
 <section class="panel hidden" id="settingsPanel" style="margin-bottom:20px">
 <div class="panelhead"><b>Карточка организации — ООО «АКСИС»</b><span class="sub">Доступна только владельцу</span></div>
 <form id="companyForm" style="padding:20px">
@@ -169,20 +169,30 @@ function fillInvoiceCustomerOptions(){
  el.innerHTML='<option value="">Выберите контрагента или создайте нового</option>'+customerCache.map(c=>'<option value="'+c.id+'">'+esc(c.name)+(c.inn?' · ИНН '+esc(c.inn):'')+'</option>').join('')+'<option value="__new__">＋ Новый контрагент</option>';
  if([...el.options].some(o=>o.value===keep))el.value=keep;
 }
+async function loadCustomerDocuments(customerId){
+ const box=$('customerDocuments');box.innerHTML='<div class="sub">Загрузка документов…</div>';
+ if(!customerId){box.innerHTML='<div class="sub">Сначала сохраните контрагента, чтобы прикрепить исходный документ.</div>';return}
+ const {data,error}=await supabase.from('customer_documents').select('id,storage_path,original_filename,mime_type,file_size_bytes,recognition_status,created_at').eq('customer_id',customerId).order('created_at',{ascending:false});
+ if(error){box.innerHTML='<div class="msg">Не удалось загрузить список документов: '+esc(error.message)+'</div>';return}
+ if(!data?.length){box.innerHTML='<div class="sub">К карточке пока не прикреплены исходные документы.</div>';return}
+ box.innerHTML=data.map((f,i)=>'<div class="detail-file"><div><b>'+esc(f.original_filename||'Документ')+'</b><div class="sub">'+esc(f.created_at?new Date(f.created_at).toLocaleString('ru-RU'):'')+' · '+esc(f.recognition_status||'')+'</div></div><button class="secondary" type="button" data-customer-doc="'+i+'">Скачать</button></div>').join('');
+ box._files=data;
+}
 function customerEditorOpen(c=null){
  $('customerForm').reset();$('customerId').value=c?.id||'';$('customerEditorTitle').textContent=c?'Карточка контрагента':'Новый контрагент';$('customerMsg').textContent='';
  for(const [k,id] of Object.entries(customerMap))$(id).value=c?.[k]||'';
  const bank=c?.bank_details||{};$('cuBank').value=[bank.bank_name,bank.account,bank.correspondent_account,bank.bik].filter(Boolean).join('\n');
- $('customerEditor').classList.remove('hidden');$('customerEditor').scrollIntoView({behavior:'smooth',block:'start'});
+ $('customerEditor').classList.remove('hidden');$('customerEditor').scrollIntoView({behavior:'smooth',block:'start'});loadCustomerDocuments(c?.id||null);
 }
 async function saveCustomerDocument(customerId,file){
  const ext=(file.name.split('.').pop()||'').toLowerCase();
- const allowed=['pdf','jpg','jpeg','png','docx'];
- if(!allowed.includes(ext))throw new Error('Формат файла пока не поддерживается. Используйте PDF, JPG, PNG или DOCX.');
+ const allowed=['pdf','jpg','jpeg','png','doc','docx'];
+ if(!allowed.includes(ext))throw new Error('Формат файла пока не поддерживается. Используйте PDF, JPG, PNG, DOC или DOCX.');
  if(file.size>20*1024*1024)throw new Error('Размер файла превышает 20 МБ.');
  const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
  const path=customerId+'/'+Date.now()+'_'+safe;
- const {error:upErr}=await supabase.storage.from('axis-customer-docs').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
+ const inferredMime=ext==='doc'?'application/msword':ext==='docx'?'application/vnd.openxmlformats-officedocument.wordprocessingml.document':ext==='pdf'?'application/pdf':ext==='jpg'||ext==='jpeg'?'image/jpeg':ext==='png'?'image/png':file.type||'application/octet-stream';
+ const {error:upErr}=await supabase.storage.from('axis-customer-docs').upload(path,file,{contentType:file.type||inferredMime,upsert:false});
  if(upErr)throw upErr;
  const {error:dbErr}=await supabase.from('customer_documents').insert({customer_id:customerId,storage_path:path,original_filename:file.name,mime_type:file.type||null,file_size_bytes:file.size,recognition_status:'pending',uploaded_by:currentUser.id});
  if(dbErr){await supabase.storage.from('axis-customer-docs').remove([path]);throw dbErr;}
@@ -190,6 +200,7 @@ async function saveCustomerDocument(customerId,file){
 $('navDashboard').onclick=()=>{ $('customerSection').classList.add('hidden');[...document.querySelector('.content').children].forEach(el=>{if(!['customerSection'].includes(el.id))el.classList.remove('hidden')});$('greeting').textContent='Обзор';};
 $('navCustomers').onclick=async()=>{[...document.querySelector('.content').children].forEach(el=>{if(!['head','customerSection'].includes(el.id))el.classList.add('hidden')});$('customerSection').classList.remove('hidden');$('greeting').textContent='Контрагенты';await loadCustomers();};
 
+$('customerDocuments').addEventListener('click',async e=>{const b=e.target.closest('[data-customer-doc]');if(!b)return;const f=$('customerDocuments')._files?.[Number(b.dataset.customerDoc)];if(!f)return;b.disabled=true;try{const {data,error}=await supabase.storage.from('axis-customer-docs').createSignedUrl(f.storage_path,60,{download:true});if(error)throw error;if(!data?.signedUrl)throw new Error('Не удалось получить ссылку на документ.');window.open(data.signedUrl,'_blank','noopener')}catch(err){alert('Не удалось скачать документ: '+err.message)}finally{b.disabled=false}});
 $('customerClose').onclick=()=>$('customerEditor').classList.add('hidden');
 $('customerSearch').oninput=renderCustomers;
 $('customerRows').onclick=e=>{const tr=e.target.closest('tr[data-customer]');if(tr){const c=customerCache.find(x=>x.id===tr.dataset.customer);if(c)customerEditorOpen(c)}};
