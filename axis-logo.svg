@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 180" role="img" aria-labelledby="title"><title id="title">AXIS</title><rect width="620" height="180" fill="none"/><text x="12" y="137" font-family="Arial,Helvetica,sans-serif" font-size="150" font-weight="800" letter-spacing="-8" fill="#c92e35">AXIS</text><g fill="#202326"><rect x="77" y="31" width="72" height="12" rx="2"/><rect x="91" y="43" width="44" height="11"/><rect x="96" y="54" width="34" height="28" rx="3"/><path d="M102 60h8l-5 14h-8zm15 0h8l-5 14h-8z" fill="#f5f6f5"/><path d="M113 82v12c0 11 8 18 18 18 9 0 15-6 15-14 0-5-3-9-8-12l-5 7c2 2 4 4 4 6 0 3-2 5-6 5-5 0-8-4-8-10V82z"/></g><path d="M12 158H608" stroke="#c92e35" stroke-width="8" stroke-linecap="square"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 150" role="img" aria-labelledby="title">
+<title id="title">AXIS SERVICE</title>
+<g fill="none" stroke="#202326" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M22 28h76M34 28v18M86 28v18M34 46h52v15H34z"/>
+  <path d="M60 61v19c0 12 8 20 19 20 10 0 17-7 17-16 0-6-3-10-8-13"/>
+  <path d="M88 85l-8 9"/>
+</g>
+<circle cx="60" cy="61" r="5" fill="#c92e35"/>
+<text x="128" y="106" font-family="Arial, Helvetica, sans-serif" font-size="108" font-weight="800" letter-spacing="-4" fill="#c92e35">AXIS</text>
+<path d="M128 126H535" stroke="#c92e35" stroke-width="6" stroke-linecap="square"/>
+</svg>
