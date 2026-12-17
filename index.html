@@ -122,8 +122,7 @@ $('registryPrev').onclick=()=>{if(registryPage>0){registryPage--;loadRegistry().
 let ciLineIndex=0,ciEditingId=null;
 function rubWords(amount){const n=Math.round(Number(amount||0)*100)/100,whole=Math.floor(n),kop=Math.round((n-whole)*100);const ones=['ноль','один','два','три','четыре','пять','шесть','семь','восемь','девять'],teens=['десять','одиннадцать','двенадцать','тринадцать','четырнадцать','пятнадцать','шестнадцать','семнадцать','восемнадцать','девятнадцать'],tens=['','','двадцать','тридцать','сорок','пятьдесят','шестьдесят','семьдесят','восемьдесят','девяносто'],hundreds=['','сто','двести','триста','четыреста','пятьсот','шестьсот','семьсот','восемьсот','девятьсот'];function tri(v,fem){let a=[];if(v>=100)a.push(hundreds[Math.floor(v/100)]);v%=100;if(v>=10&&v<20)a.push(teens[v-10]);else{if(v>=20)a.push(tens[Math.floor(v/10)]);v%=10;if(v)a.push(fem&&v===1?'одна':fem&&v===2?'две':ones[v])}return a.join(' ')}function form(v,a){const x=v%100;if(x>=11&&x<=14)return a[2];switch(v%10){case 1:return a[0];case 2:case 3:case 4:return a[1];default:return a[2]}}let parts=[];let mil=Math.floor(whole/1000000),th=Math.floor(whole/1000)%1000,rest=whole%1000;if(mil)parts.push(tri(mil,false)+' '+form(mil,['миллион','миллиона','миллионов']));if(th)parts.push(tri(th,true)+' '+form(th,['тысяча','тысячи','тысяч']));if(rest||!parts.length)parts.push(tri(rest,false));return (parts.join(' ')+' '+form(whole,['рубль','рубля','рублей'])+' '+String(kop).padStart(2,'0')+' '+form(kop,['копейка','копейки','копеек'])).replace(/^./,c=>c.toUpperCase())}
 async function printInvoice(inv,items){
- const w=window.open('','_blank');
- if(!w){alert('Разрешите всплывающие окна для сайта, чтобы открыть счёт.');return}
+ const actionButton=$('detailPrintPdf');if(actionButton)actionButton.disabled=true;let iframe=null;
  try{
   const assets={};
   for(const [key,path] of [['logo',companyRow?.logo_path],['signature',companyRow?.signature_path],['stamp',companyRow?.stamp_path]]){
