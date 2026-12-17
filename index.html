@@ -130,7 +130,6 @@ async function printInvoice(inv,items){
    await loadScript(['https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.20/vfs_fonts.js','https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/vfs_fonts.js']);
   }
   if(!window.pdfMake?.createPdf)throw new Error('Библиотека PDFMake загружена некорректно.');
-  }
   const getImageData=async path=>{if(!path)return null;const {data,error}=await supabase.storage.from('axis-brand-assets').createSignedUrl(path,300);if(error)throw error;const response=await fetch(data.signedUrl);if(!response.ok)throw new Error('Не удалось получить изображение подписи или печати.');const blob=await response.blob();return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob)})};
   const logoData=await getImageData(companyRow?.logo_path);
   const signatureData=await getImageData(companyRow?.signature_path);
