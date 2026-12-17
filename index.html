@@ -135,8 +135,8 @@ async function printInvoice(inv,items){
   const bank=c.bank_details||{};
   const customerBank=typeof bank==='string'?bank:(bank.raw||[bank.bank_name,bank.bank_account?'р/с '+bank.bank_account:'',bank.correspondent_account?'к/с '+bank.correspondent_account:'',bank.bik?'БИК '+bank.bik:''].filter(Boolean).join('; '));
   const supplierName=v.legal_name||'ООО «АКСИС»';
-  const supplierLines=[v.legal_address?'Юридический адрес: '+v.legal_address:'',v.inn?'ИНН '+v.inn+(v.kpp?' / КПП '+v.kpp:''),v.ogrn?'ОГРН '+v.ogrn:'',v.phone?'Тел.: '+v.phone:'',v.email?'E-mail: '+v.email:''].filter(Boolean);
-  const customerLines=[c.legal_address?'Юридический адрес: '+c.legal_address:'',c.inn?'ИНН '+c.inn+(c.kpp?' / КПП '+c.kpp:''),c.ogrn?'ОГРН '+c.ogrn:'',c.okpo?'ОКПО '+c.okpo:'',customerBank,c.phone?'Тел.: '+c.phone:'',c.email?'E-mail: '+c.email:''].filter(Boolean);
+  const supplierLines=[v.legal_address?'Юридический адрес: '+v.legal_address:'',v.inn?'ИНН '+v.inn+(v.kpp?' / КПП '+v.kpp:''):'',v.ogrn?'ОГРН '+v.ogrn:'',v.phone?'Тел.: '+v.phone:'',v.email?'E-mail: '+v.email:''].filter(Boolean);
+  const customerLines=[c.legal_address?'Юридический адрес: '+c.legal_address:'',c.inn?'ИНН '+c.inn+(c.kpp?' / КПП '+c.kpp:''):'',c.ogrn?'ОГРН '+c.ogrn:'',c.okpo?'ОКПО '+c.okpo:'',customerBank,c.phone?'Тел.: '+c.phone:'',c.email?'E-mail: '+c.email:''].filter(Boolean);
   let basis='Без договора';if(inv.basis_type==='contract')basis='Договор'+(bd.contract_number?' № '+bd.contract_number:'')+(bd.contract_date?' от '+bd.contract_date:'');if(inv.basis_type==='addendum')basis='Дополнительное соглашение'+(bd.addendum_number?' № '+bd.addendum_number:'')+(bd.addendum_date?' от '+bd.addendum_date:'')+(bd.contract_number?' к договору № '+bd.contract_number:'')+(bd.contract_date?' от '+bd.contract_date:'');
   const borderColor='#aeb8bf',light='#eef1f2',dark='#202b35',red='#c92e35';
   const labelCell=text=>({text,bold:true,fontSize:8.5,fillColor:light,margin:[5,5,5,5]});
